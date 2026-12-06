@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>After hours · Design prototypes</title>
+  <link rel="stylesheet" href="../../static/fonts/fonts.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="designs.js" defer></script>
+</head>
+<body>
+  <nav class="review" aria-label="Mockup designs">
+    <strong>Design mockups</strong>
+    <div class="review-options" id="design-options"></div>
+  </nav>
+
+  <div class="app" id="app">
+    <header class="masthead">
+      <a class="brand" id="brand" href="#"><span class="brand-mark" aria-hidden="true"></span><span id="brand-name">After hours</span></a>
+      <nav class="library-nav" aria-label="Game library">
+        <button type="button" data-platform="all" aria-pressed="true">Browse</button>
+        <button type="button" data-platform="nes" aria-pressed="false">Nintendo</button>
+        <button type="button" data-platform="snes" aria-pressed="false">Super Nintendo</button>
+      </nav>
+      <label class="search">
+        <span class="search-icon" aria-hidden="true"></span>
+        <input id="search" type="search" placeholder="Search games" aria-label="Search games">
+      </label>
+    </header>
+    <main id="catalog"></main>
+    <dialog id="details" aria-labelledby="detail-title">
+      <div id="detail-content"></div>
+      <form method="dialog"><button class="close" aria-label="Close game details">×</button></form>
+    </dialog>
+  </div>
+</body>
+</html>
