@@ -1,6 +1,5 @@
 <script lang="ts">
 	const paths = {
-		brand: 'M3 5h18v13H3z M6 21h12 M7 14l3-4 3 2 4-4',
 		game: 'M6 7h12a3 3 0 0 1 3 2.5l1 6a2 2 0 0 1-3.2 2l-3.3-2.5h-7L5 17.5a2 2 0 0 1-3-2l1-6A3 3 0 0 1 6 7Z M6 11h5 M8.5 8.5v5 M15.5 11h.01 M18.5 12.5h.01',
 		upload: 'M12 16V4 M7 9l5-5 5 5 M4 15v5h16v-5',
 		search: 'M16 16l4 4 M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z',

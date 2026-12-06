@@ -3,7 +3,7 @@
 	import { resolve } from '$app/paths';
 	import Icon from '#lib/Icon.svelte';
 	import { startEmulator } from '#lib/emulator.ts';
-	import { formatSize } from '#lib/library.ts';
+	import { formatSize, shortName } from '#lib/library.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -14,15 +14,15 @@
 </script>
 
 <svelte:head>
-	<title>{data.game.title} · After Hours</title>
+	<title>{data.game.title} · Retro Console</title>
 </svelte:head>
 
 <main class="play" style:--platform-color={data.system.color}>
 	<header class="play-top">
 		<!-- Full page load on purpose: the emulator runs outside SvelteKit's router and must be torn down with the page. -->
-		<a class="stream-back play-back" href={resolve('/')} data-sveltekit-reload><Icon name="chevron" size={15} /> Library</a>
+		<a class="back-link" href={resolve('/')} data-sveltekit-reload><Icon name="chevron" size={15} /> Library</a>
 		<div class="play-title">
-			<p class="eyebrow">{data.system.name}</p>
+			<p class="play-system">{shortName(data.system)}</p>
 			<h1>{data.game.title}</h1>
 		</div>
 		<span class="play-size">{formatSize(data.game.size)}</span>
@@ -33,7 +33,9 @@
 <style>
 	.play {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		grid-template-rows: auto minmax(0, 1fr);
+		justify-content: stretch;
 		height: 100dvh;
 		background: #000;
 	}
@@ -46,26 +48,27 @@
 		border-bottom: 1px solid var(--line);
 		background: var(--background);
 	}
-	.play-back :global(svg) {
-		transform: rotate(180deg);
-	}
 	.play-title {
 		min-width: 0;
 		flex: 1;
 	}
-	.play-title .eyebrow {
-		color: var(--platform-color);
+	.play-system {
+		color: var(--muted);
+		font-size: 14px;
+		font-weight: 600;
 	}
 	.play-title h1 {
 		overflow: hidden;
-		font: 800 clamp(20px, 3vw, 30px)/1.1 'Barlow Condensed', sans-serif;
+		color: var(--ink);
+		font: 400 clamp(22px, 3vw, 32px) / 1.1 Georgia, serif;
+		letter-spacing: -0.03em;
 		text-overflow: ellipsis;
-		text-transform: uppercase;
 		white-space: nowrap;
 	}
 	.play-size {
-		font: 500 11px var(--mono);
 		color: var(--muted);
+		font-size: 14px;
+		font-weight: 500;
 	}
 	.play-screen {
 		min-height: 0;

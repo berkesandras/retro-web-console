@@ -24,8 +24,8 @@ export function startEmulator(game: EmulatorGame): void {
 		EJS_gameName: game.name,
 		EJS_pathtodata: `${EMULATORJS_BASE}/data/`,
 		EJS_startOnLoaded: true,
-		EJS_color: '#dbea7e',
-		EJS_backgroundColor: '#0e1618'
+		EJS_color: '#efbe6b',
+		EJS_backgroundColor: '#211d18'
 	});
 
 	const loader = document.createElement('script');

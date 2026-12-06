@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gameFilePath, getLibrary } from './library.server.ts';
-import { formatSize } from './library.ts';
+import { formatSize, shortName } from './library.ts';
 
 let root: string;
 
@@ -46,4 +46,9 @@ test('gameFilePath only resolves game files directly inside their console folder
 	expect(gameFilePath('snes', '.hidden.sfc', root)).toBeNull();
 	expect(gameFilePath('snes', 'Cloudbound.png', root)).toBeNull();
 	expect(gameFilePath('snes', '', root)).toBeNull();
+});
+
+test('shortName drops the trailing abbreviation', () => {
+	expect(shortName({ name: 'Super Nintendo (SNES)' })).toBe('Super Nintendo');
+	expect(shortName({ name: 'Game Boy Advance' })).toBe('Game Boy Advance');
 });
