@@ -1,13 +1,13 @@
 export const consoles = [
-	{ id: 'nes', name: 'Nintendo (NES)', code: 'NES', color: '#ed7768', media: 'Cartridge' },
-	{ id: 'snes', name: 'Super Nintendo (SNES)', code: 'SFC', color: '#ac96e5', media: 'Cartridge' },
-	{ id: 'gb', name: 'Game Boy', code: 'GB', color: '#c4ce8d', media: 'Cartridge' },
-	{ id: 'gba', name: 'Game Boy Advance', code: 'GBA', color: '#8295ec', media: 'Cartridge' },
-	{ id: 'n64', name: 'Nintendo 64', code: 'N64', color: '#82c6a9', media: 'Cartridge' },
-	{ id: 'megadrive', name: 'Sega Mega Drive', code: 'MD', color: '#e5a377', media: 'Cartridge' },
-	{ id: 'genesis', name: 'Sega Genesis', code: 'GEN', color: '#ee8d7e', media: 'Cartridge' },
-	{ id: 'ps1', name: 'PlayStation (PS1)', code: 'PS1', color: '#97c1db', media: 'Disc' },
-	{ id: 'atari', name: 'Atari 2600', code: '2600', color: '#eac07f', media: 'Cartridge' }
+	{ id: 'nes', name: 'Nintendo (NES)', code: 'NES', color: '#ed7768', media: 'Cartridge', core: 'nes' },
+	{ id: 'snes', name: 'Super Nintendo (SNES)', code: 'SFC', color: '#ac96e5', media: 'Cartridge', core: 'snes' },
+	{ id: 'gb', name: 'Game Boy', code: 'GB', color: '#c4ce8d', media: 'Cartridge', core: 'gb' },
+	{ id: 'gba', name: 'Game Boy Advance', code: 'GBA', color: '#8295ec', media: 'Cartridge', core: 'gba' },
+	{ id: 'n64', name: 'Nintendo 64', code: 'N64', color: '#82c6a9', media: 'Cartridge', core: 'n64' },
+	{ id: 'megadrive', name: 'Sega Mega Drive', code: 'MD', color: '#e5a377', media: 'Cartridge', core: 'segaMD' },
+	{ id: 'genesis', name: 'Sega Genesis', code: 'GEN', color: '#ee8d7e', media: 'Cartridge', core: 'segaMD' },
+	{ id: 'ps1', name: 'PlayStation (PS1)', code: 'PS1', color: '#97c1db', media: 'Disc', core: 'psx' },
+	{ id: 'atari', name: 'Atari 2600', code: '2600', color: '#eac07f', media: 'Cartridge', core: 'atari2600' }
 ] as const;
 
 export type ConsoleId = (typeof consoles)[number]['id'];

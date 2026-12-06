@@ -39,6 +39,8 @@ coverage/
 
 # Game library: ROMs and covers are local and must never be committed
 /roms/
+# ROM archives dropped in the project root
+/*.zip
 
 # Logs
 logs/

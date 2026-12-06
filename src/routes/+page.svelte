@@ -1,98 +1,125 @@
 <script lang="ts">
+	import { afterNavigate } from '$app/navigation';
+	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import Icon from '#lib/Icon.svelte';
-	import { consoles, formatSize, type ConsoleId, type Game } from '#lib/library.ts';
+	import { consoles, formatSize, type Game } from '#lib/library.ts';
 	import type { PageProps } from './$types';
+
+	const shelfSize = 4;
 
 	let { data }: PageProps = $props();
 
 	let query = $state('');
-	let platform = $state<ConsoleId | 'all'>('all');
-	let selectedId = $state('');
 
-	const counts = $derived(Object.fromEntries(consoles.map((c) => [c.id, data.games.filter((g) => g.console === c.id).length])));
-	const needle = $derived(query.trim().toLowerCase());
-	const games = $derived(
-		data.games.filter((g) => (platform === 'all' || g.console === platform) && g.title.toLowerCase().includes(needle))
+	const spotlight = $derived(data.games[0]);
+	const streamPlatform = $derived(consoles.find((item) => item.id === page.url.searchParams.get('platform')));
+	const streamQuery = $derived(query.trim().toLowerCase());
+	const streamMatches = $derived(data.games.filter((item) => item.title.toLowerCase().includes(streamQuery)));
+	const streamPlatformGames = $derived(streamMatches.filter((item) => item.console === streamPlatform?.id));
+	const streamShelves = $derived(
+		consoles
+			.map((item) => ({ system: item, games: streamMatches.filter((entry) => entry.console === item.id) }))
+			.filter((shelf) => shelf.games.length > 0)
 	);
-	const selected = $derived(games.find((g) => g.id === selectedId) ?? games[0]);
 
-	const system = (game: Game) => consoles.find((c) => c.id === game.console)!;
+	function getSystem(game: Game) {
+		return consoles.find((item) => item.id === game.console)!;
+	}
+
+	afterNavigate(({ from, to }) => {
+		if (from && to && from.url.searchParams.get('platform') !== to.url.searchParams.get('platform')) {
+			query = '';
+		}
+	});
+
+	function playHref(item: Game) {
+		return resolve('/play/[console]/[file]', { console: item.console, file: item.file });
+	}
 </script>
 
 <svelte:head>
-	<title>Game Index · Retro Console</title>
+	<title>{streamPlatform ? `${streamPlatform.name} · ` : ''}After Hours · Retro Console</title>
 	<meta name="description" content="Browse your retro game library by console." />
 </svelte:head>
 
-{#snippet cover(game: Game, className: string)}
-	{#if game.cover}
-		<img class={className} src={game.cover} alt="" draggable="false" />
+{#snippet art(item: Game)}
+	{#if item.cover}
+		<img src={item.cover} alt="" draggable="false" />
 	{:else}
-		<span class={[className, 'placeholder']} style:--platform-color={system(game).color} aria-hidden="true">{system(game).code}</span>
+		<span class="placeholder" style:--platform-color={getSystem(item).color} aria-hidden="true">{getSystem(item).code}</span>
 	{/if}
 {/snippet}
 
+{#snippet streamTile(item: Game)}
+	<a class="stream-tile" href={playHref(item)} data-sveltekit-reload>
+		<span class="stream-tile-art">{@render art(item)}</span>
+		<strong>{item.title}</strong>
+		<small>{getSystem(item).code} <span>·</span> {formatSize(item.size)}</small>
+	</a>
+{/snippet}
+
 <main>
-	<header class="top">
-		<p class="eyebrow"><Icon name="game" size={16} /> RETRO GAME LIBRARY</p>
-		<h1>Game Index<span>.</span></h1>
-	</header>
+	<div class="stream-shell">
+		<header class="stream-top">
+			<a class="stream-brand" href={resolve('/')}><span class="stream-mark" aria-hidden="true"></span> After Hours</a>
+			<div class="stream-tools">
+				<label class="search">
+					<Icon name="search" size={16} />
+					<input type="search" bind:value={query} aria-label="Search games" placeholder="Find a game…" />
+				</label>
+			</div>
+		</header>
 
-	<div class="layout">
-		<nav class="panel platforms" aria-label="Platforms">
-			<h2>Platforms <span>{consoles.length}</span></h2>
-			<button type="button" aria-pressed={platform === 'all'} onclick={() => (platform = 'all')}>
-				All consoles <span>{data.games.length}</span>
-			</button>
-			{#each consoles as item (item.id)}
-				<button type="button" style:--platform-color={item.color} aria-pressed={platform === item.id} onclick={() => (platform = item.id)}>
-					<i aria-hidden="true"></i>{item.name} <span>{counts[item.id]}</span>
-				</button>
-			{/each}
-		</nav>
-
-		<section class="panel list" aria-label="Games">
-			<label class="search">
-				<Icon name="search" size={16} />
-				<input type="search" bind:value={query} aria-label="Search games" placeholder="Find a game…" />
-			</label>
-
-			{#if games.length}
-				<ul>
-					{#each games as game (game.id)}
-						<li>
-							<button type="button" class="row" aria-pressed={game.id === selected?.id} onclick={() => (selectedId = game.id)}>
-								{@render cover(game, 'thumb')}
-								<strong>{game.title}</strong>
-								<code style:--platform-color={system(game).color}>{system(game).code}</code>
-								<span>{formatSize(game.size)}</span>
-							</button>
-						</li>
-					{/each}
-				</ul>
-				<p class="count" aria-live="polite">{games.length} {games.length === 1 ? 'game' : 'games'}</p>
-			{:else if data.games.length}
-				<p class="empty">No games match.</p>
-			{:else}
-				<p class="empty">Your library is empty. Drop ROMs into <code>roms/&lt;console&gt;/</code>, for example <code>roms/snes/cloudbound.sfc</code>.</p>
-			{/if}
-		</section>
-
-		{#if selected}
-			<aside class="panel detail" aria-label="Selected game">
-				<h2>Selected game</h2>
-				{@render cover(selected, 'art')}
-				<div class="body">
-					<p class="eyebrow">{system(selected).name}</p>
-					<h2 class="name">{selected.title}</h2>
-					<dl>
-						<div><dt>Platform</dt><dd>{system(selected).code}</dd></div>
-						<div><dt>Media</dt><dd>{system(selected).media}</dd></div>
-						<div><dt>Size</dt><dd>{formatSize(selected.size)}</dd></div>
-						<div><dt>File</dt><dd class="file">{selected.file}</dd></div>
-					</dl>
+		{#if !data.games.length}
+			<section class="stream-empty" aria-label="Empty library">
+				<h1>Your library is empty</h1>
+				<p>Drop ROMs into <code>roms/&lt;console&gt;/</code>, for example <code>roms/snes/cloudbound.sfc</code>. Add <code>cloudbound.png</code> next to it for a cover.</p>
+			</section>
+		{:else if streamPlatform}
+			<section class="stream-collection" aria-labelledby="stream-platform-title" style:--platform-color={streamPlatform.color}>
+				<a class="stream-back" href={resolve('/')}><Icon name="chevron" size={15} /> All platforms</a>
+				<div class="stream-collection-heading">
+					<h1 id="stream-platform-title">{streamPlatform.name}</h1>
+					<span aria-live="polite">{streamPlatformGames.length} {streamPlatformGames.length === 1 ? 'game' : 'games'}</span>
 				</div>
-			</aside>
+				{#if streamPlatformGames.length}
+					<div class="stream-grid">
+						{#each streamPlatformGames as item (item.id)}{@render streamTile(item)}{/each}
+					</div>
+				{:else}
+					<p class="no-results">No games on this platform match your search.</p>
+				{/if}
+			</section>
+		{:else}
+			{#if !streamQuery && spotlight}
+				<section class="stream-hero" aria-label="Spotlight" style:--platform-color={getSystem(spotlight).color}>
+					<div class="stream-backdrop">{@render art(spotlight)}</div>
+					<div class="stream-feature">
+						<p class="eyebrow"><span class="live-dot"></span> IN THE SPOTLIGHT</p>
+						<h1>{spotlight.title}</h1>
+						<p class="stream-meta"><strong>{getSystem(spotlight).name}</strong><span>{getSystem(spotlight).media}</span><span>{formatSize(spotlight.size)}</span></p>
+						<a class="stream-play" href={playHref(spotlight)} data-sveltekit-reload aria-label={'Play ' + spotlight.title}><Icon name="play" size={16} /> Play</a>
+					</div>
+				</section>
+			{/if}
+
+			<div class={['stream-library', { searching: Boolean(streamQuery) }]}>
+				{#if streamQuery}<h1 class="stream-results-heading">Search results</h1>{/if}
+				{#each streamShelves as shelf (shelf.system.id)}
+					<section class="stream-rail" aria-labelledby={'shelf-' + shelf.system.id} style:--platform-color={shelf.system.color}>
+						<h2 id={'shelf-' + shelf.system.id}>{shelf.system.name}</h2>
+						<div class="stream-shelf-row">
+							<div class="stream-tiles">
+								{#each (streamQuery ? shelf.games : shelf.games.slice(0, shelfSize)) as item (item.id)}{@render streamTile(item)}{/each}
+							</div>
+							<a class="stream-all" href={resolve('/') + '?platform=' + shelf.system.id} aria-label={'All games for ' + shelf.system.name}>All games <Icon name="chevron" size={15} /></a>
+						</div>
+					</section>
+				{:else}
+					<p class="no-results">No games match your search.</p>
+				{/each}
+			</div>
 		{/if}
 	</div>
 </main>

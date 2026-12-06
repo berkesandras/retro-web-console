@@ -1,5 +1,5 @@
 import { readdir, stat } from 'node:fs/promises';
-import { join, parse } from 'node:path';
+import { dirname, join, parse, resolve } from 'node:path';
 import { consoles, type ConsoleId, type Game } from './library.ts';
 
 export const COVER_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.webp'];
@@ -53,4 +53,15 @@ export async function getLibrary(root = romsDir()): Promise<Game[]> {
 	const folders = (await names(root)).filter((name) => consoleIds.has(name)) as ConsoleId[];
 	const games = (await Promise.all(folders.map((id) => scanConsole(root, id)))).flat();
 	return games.sort((a, b) => a.title.localeCompare(b.title) || a.console.localeCompare(b.console));
+}
+
+/**
+ * Absolute path of a game file directly inside `<root>/<console>/`, or null for anything else:
+ * a path that leaves the console folder, a hidden file, or a cover image.
+ */
+export function gameFilePath(id: ConsoleId, file: string, root = romsDir()): string | null {
+	const dir = resolve(root, id);
+	const path = resolve(dir, file);
+	if (dirname(path) !== dir || file.startsWith('.') || isCover(file)) return null;
+	return path;
 }

@@ -2,7 +2,7 @@ import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { getLibrary } from './library.server.ts';
+import { gameFilePath, getLibrary } from './library.server.ts';
 import { formatSize } from './library.ts';
 
 let root: string;
@@ -37,4 +37,13 @@ test('formatSize', () => {
 	expect(formatSize(10)).toBe('10 B');
 	expect(formatSize(2048)).toBe('2.0 KB');
 	expect(formatSize(5 * 1024 * 1024)).toBe('5.0 MB');
+});
+
+test('gameFilePath only resolves game files directly inside their console folder', () => {
+	expect(gameFilePath('snes', 'Cloudbound.sfc', root)).toBe(join(root, 'snes', 'Cloudbound.sfc'));
+	expect(gameFilePath('snes', '../gb/Dr. Mario.gb', root)).toBeNull();
+	expect(gameFilePath('snes', 'sub/Cloudbound.sfc', root)).toBeNull();
+	expect(gameFilePath('snes', '.hidden.sfc', root)).toBeNull();
+	expect(gameFilePath('snes', 'Cloudbound.png', root)).toBeNull();
+	expect(gameFilePath('snes', '', root)).toBeNull();
 });
