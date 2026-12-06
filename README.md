@@ -40,6 +40,24 @@ roms/
 - Every non-hidden, non-image file in a console folder is a game. The title is the file name without its extension.
 - Set `ROMS_DIR` to read from another location (default `./roms`). `roms/` is git-ignored.
 
+## Cover art
+
+Covers are image files next to the ROM, named after it: `roms/nes/TwinBee (Japan).png` for `roms/nes/TwinBee (Japan).nes`. PNG, JPEG and WebP are supported.
+
+To fetch missing covers from [libretro-thumbnails](https://github.com/libretro-thumbnails), which uses the same No-Intro file names as the library:
+
+```sh
+# One console, or every console with a thumbnail set
+bun run covers nes
+bun run covers snes
+bun run covers
+
+# Replace covers that are already present
+bun run covers nes --force
+```
+
+Existing covers are skipped by default. Games with no match are written to `roms/<console>/.missing-covers.txt`. The artwork comes from the libretro-thumbnails project and remains the copyright of the respective publishers.
+
 ## Testing
 
 Tests use `bun test` and live next to the code as `*.test.ts` files:
